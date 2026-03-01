@@ -4,6 +4,7 @@ import StatsCard from "~/components/client-dashboard/StatsCard.vue";
 
 definePageMeta({
   layout: "dashboard",
+  middleware: "auth",
 });
 
 const stats = [

@@ -2,7 +2,9 @@
 import { ref, onMounted, onBeforeUnmount } from "vue";
 import SidebarLink from "~/components/client-dashboard/SidebarLink.vue";
 import Modal from "~/components/Modal.vue";
+import { useAuthStore } from "~/stores/auth";
 
+const authStore = useAuthStore();
 const open = ref(false);
 const dropdownOpen = ref(false);
 const dropdownRef = ref<HTMLElement | null>(null);
@@ -12,6 +14,11 @@ const handleClickOutside = (e: MouseEvent) => {
   if (dropdownRef.value && !dropdownRef.value.contains(e.target as Node)) {
     dropdownOpen.value = false;
   }
+};
+
+const handleLogout = async () => {
+  await authStore.logout();
+  open.value = false;
 };
 
 onMounted(() => {
@@ -120,8 +127,8 @@ onBeforeUnmount(() => {
               @click="dropdownOpen = false"
               class=""
             >
-              <p class="font-medium text-sm">John Doe</p>
-              <p class="text-xs text-ash">abcd@gamil.com</p>
+              <p class="font-medium text-sm">{{ authStore.user?.name || 'User' }}</p>
+              <p class="text-xs text-ash">{{ authStore.user?.email || 'email@example.com' }}</p>
             </NuxtLink>
           </div>
           <button
@@ -163,7 +170,7 @@ onBeforeUnmount(() => {
       <Button @click="open = false" class="flex-1 btn-close rounded-lg py-2"
         >Close</Button
       >
-      <Button class="flex-1 btn-primary rounded-lg py-2">Logout</Button>
+      <Button @click="handleLogout" class="flex-1 btn-primary rounded-lg py-2">Logout</Button>
     </div>
   </Modal>
 </template>

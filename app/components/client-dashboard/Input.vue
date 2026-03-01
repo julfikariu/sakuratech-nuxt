@@ -15,6 +15,8 @@ const props = withDefaults(defineProps<Props>(), {
   placeholder: "",
   required: false,
 });
+
+const modelValue = defineModel<string | number>();
 </script>
 
 <template>
@@ -46,6 +48,7 @@ const props = withDefaults(defineProps<Props>(), {
 
       <input
         :id="name"
+        v-model="modelValue"
         :type="type"
         :name="name"
         :placeholder="placeholder"

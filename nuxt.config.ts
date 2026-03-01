@@ -4,6 +4,12 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
+  runtimeConfig: {
+    laravelApiBase: "http://sakuratech.test",
+    public: {
+      apiBase:"/api",
+    },
+  },
   css: ["./app/assets/css/main.css"],
 
   vite: {
@@ -46,5 +52,5 @@ export default defineNuxtConfig({
     anchorPlacement: "top-bottom", // defines which position of the element regarding to window should trigger the animation
   },
 
-  modules: ["@nuxtjs/color-mode", "@nuxt/image", "nuxt-aos"],
+  modules: ["@nuxtjs/color-mode", "@nuxt/image", "nuxt-aos", "@pinia/nuxt"],
 });
