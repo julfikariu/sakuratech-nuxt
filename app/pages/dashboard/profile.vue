@@ -1,128 +1,169 @@
 <script setup lang="ts">
+import { Camera } from 'lucide-vue-next'
+
 definePageMeta({
   layout: "dashboard",
+  middleware: "auth",
 });
-import FileInput from "~/components/client-dashboard/FileInput.vue";
-import Input from "~/components/client-dashboard/Input.vue";
-const activeTab = ref<"personal" | "password">("personal");
-const showOldPassword = ref(false);
-const showNewPassword = ref(false);
+
+const form = reactive({
+  firstName: 'John',
+  lastName: 'Doe',
+  email: 'john.doe@example.com',
+  phone: '+1 (555) 123-4567',
+  company: 'Acme Corporation',
+  address: '123 Main Street',
+  city: 'New York',
+  country: 'United States',
+  timezone: 'America/New_York'
+})
+
+const isSaving = ref(false)
+
+const saveProfile = async () => {
+  isSaving.value = true
+  // Simulate API call
+  await new Promise(resolve => setTimeout(resolve, 1000))
+  isSaving.value = false
+}
 </script>
 
 <template>
-  <section class="space-y-7">
-    <div
-      className="rounded-lg md:rounded-[20px] grid place-items-center bg-[linear-gradient(111deg,_rgba(135,50,227,0.5)_41.17%,_rgba(255,21,185,0.5)_100.77%)] backdrop-blur-[100px] h-[110px] md:h-[200px]"
-    >
-      <div className="grid place-items-center ">
-        <NuxtImg
-          src="/images/user-3d.png"
-          class="size-[50px] md:size-[80px] rounded-full"
-        />
-      </div>
+  <div class="p-4 lg:p-6 space-y-6">
+    <!-- Page Header -->
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Profile Settings</h1>
+      <p class="text-gray-500 mt-1">Manage your personal information and preferences</p>
     </div>
 
-    <div class="flex flex-col md:flex-row items-start gap-7">
-      <div
-        className="w-full md:w-[300px] overflow-x-auto md:overflow-hidden rounded-lg md:rounded-[20px]  flex flex-row md:flex-col bg-secondary-background divide-x-2 md:divide-x-0 md:divide-y-2 divide-primary"
-      >
-        <span
-          @click="activeTab = 'personal'"
-          class="p-3 md:p-4 px-5 md:px-3 cursor-pointer text-center md:text-left transition-all duration-200 w-full text-sm hover:text-text-lg md:hover:text-text-xl md:text-base text-text whitespace-nowrap font-extrabold"
-          :class="
-            activeTab === 'personal' &&
-            'bg-primary text-white hover:text-scale-105 '
-          "
-        >
-          Personal Info
-        </span>
-        <span
-          @click="activeTab = 'password'"
-          class="p-3 md:p-4 px-5 md:px-3 cursor-pointer text-center md:text-left hover:text-scale-105 transition-all duration-200 w-full text-sm md:text-base text-text whitespace-nowrap font-extrabold"
-          :class="activeTab === 'password' && 'bg-primary text-white  '"
-        >
-          Password
-        </span>
-      </div>
-      <div
-        v-if="activeTab === 'personal'"
-        class="w-full space-y-6 flex-1 bg-secondary-background p-4 md:p-7 rounded-lg md:rounded-[20px]"
-      >
-        <div class="grid md:grid-cols-2 gap-6">
-          <Input name="name" label="Name" placeholder="Enter Name" />
-          <Input name="email" label="Email" placeholder="Enter Email" />
-        </div>
-        <FileInput
-          label="Image Upload"
-          name="file"
-          placeholder="Profile image upload"
-        />
-
-        <div class="flex justify-end">
-          <button class="btn-primary">Save Info</button>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Profile Picture -->
+      <div class="bg-white rounded-xl border border-gray-200 p-6">
+        <h3 class="font-semibold text-gray-900 mb-4">Profile Picture</h3>
+        <div class="flex flex-col items-center">
+          <div class="relative">
+            <div class="w-32 h-32 bg-blue-100 rounded-full flex items-center justify-center">
+              <span class="text-blue-700 font-bold text-4xl">JD</span>
+            </div>
+            <button class="absolute bottom-0 right-0 p-2.5 bg-blue-600 rounded-full text-white hover:bg-blue-700 transition-colors shadow-lg">
+              <Camera class="w-5 h-5" />
+            </button>
+          </div>
+          <p class="text-sm text-gray-500 mt-4 text-center">
+            JPG, GIF or PNG. Max size 2MB.
+          </p>
         </div>
       </div>
-      <div
-        v-if="activeTab === 'password'"
-        class="w-full space-y-6 flex-1 bg-secondary-background p-4 md:p-7 rounded-lg md:rounded-[20px]"
-      >
-        <div class="grid md:grid-cols-2 gap-6">
-          <Input
-            label="Old Password"
-            name="old_password"
-            :type="showOldPassword ? 'text' : 'password'"
-            placeholder="******"
-          >
-            <template #left>
-              <i class="fa-solid fa-lock text-primary"></i>
-            </template>
 
-            <template #right>
-              <i
-                :class="[
-                  'fa-solid cursor-pointer',
-                  showOldPassword
-                    ? 'fa-eye-slash text-primary'
-                    : 'fa-eye text-gray-400',
-                ]"
-                role="button"
-                tabindex="0"
-                aria-label="Toggle password visibility"
-                @click="showOldPassword = !showOldPassword"
+      <!-- Personal Information -->
+      <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6">
+        <h3 class="font-semibold text-gray-900 mb-4">Personal Information</h3>
+        <form @submit.prevent="saveProfile" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">First Name</label>
+              <input
+                v-model="form.firstName"
+                type="text"
+                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
               />
-            </template>
-          </Input>
-          <Input
-            label="New Password"
-            name="new_password"
-            :type="showNewPassword ? 'text' : 'password'"
-            placeholder="******"
-          >
-            <template #left>
-              <i class="fa-solid fa-lock text-primary"></i>
-            </template>
-
-            <template #right>
-              <i
-                :class="[
-                  'fa-solid cursor-pointer',
-                  showNewPassword
-                    ? 'fa-eye-slash text-primary'
-                    : 'fa-eye text-gray-400',
-                ]"
-                role="button"
-                tabindex="0"
-                aria-label="Toggle password visibility"
-                @click="showNewPassword = !showNewPassword"
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Last Name</label>
+              <input
+                v-model="form.lastName"
+                type="text"
+                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
               />
-            </template>
-          </Input>
-        </div>
+            </div>
+          </div>
 
-        <div class="flex justify-end">
-          <button class="btn-primary">Change Password</button>
-        </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
+            <input
+              v-model="form.email"
+              type="email"
+              class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Phone Number</label>
+              <input
+                v-model="form.phone"
+                type="tel"
+                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Company</label>
+              <input
+                v-model="form.company"
+                type="text"
+                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Address</label>
+            <input
+              v-model="form.address"
+              type="text"
+              class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">City</label>
+              <input
+                v-model="form.city"
+                type="text"
+                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Country</label>
+              <select
+                v-model="form.country"
+                class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+              >
+                <option>United States</option>
+                <option>Canada</option>
+                <option>United Kingdom</option>
+                <option>Australia</option>
+                <option>Germany</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Timezone</label>
+            <select
+              v-model="form.timezone"
+              class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+            >
+              <option value="America/New_York">Eastern Time (ET)</option>
+              <option value="America/Chicago">Central Time (CT)</option>
+              <option value="America/Denver">Mountain Time (MT)</option>
+              <option value="America/Los_Angeles">Pacific Time (PT)</option>
+              <option value="Europe/London">London (GMT)</option>
+            </select>
+          </div>
+
+          <div class="flex justify-end pt-4">
+            <button
+              type="submit"
+              :disabled="isSaving"
+              class="px-6 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+            >
+              {{ isSaving ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
-  </section>
+  </div>
 </template>
