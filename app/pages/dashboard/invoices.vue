@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Download, Search } from 'lucide-vue-next'
+import DataTable from '~/components/dashboard/DataTable.vue'
 
 definePageMeta({
   layout: "dashboard",

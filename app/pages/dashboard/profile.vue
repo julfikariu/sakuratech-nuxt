@@ -33,7 +33,7 @@ const saveProfile = async () => {
     <!-- Page Header -->
     <div>
       <h1 class="text-2xl font-bold text-gray-900">Profile Settings</h1>
-      <p class="text-gray-500 mt-1">Manage your personal information and preferences</p>
+    
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

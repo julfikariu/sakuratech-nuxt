@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Plus, Search, Eye } from 'lucide-vue-next'
+import { Eye, Plus, Search } from 'lucide-vue-next';
+import { computed, onMounted, ref } from 'vue';
 
 definePageMeta({
   layout: "dashboard",
@@ -10,21 +11,29 @@ const router = useRouter()
 const searchQuery = ref('')
 const statusFilter = ref('')
 
-const projects = [
-  { id: 'PRJ-001', name: 'Website Redesign', client: 'Acme Corp', status: 'Active', deadline: '2024-03-15', budget: 15000, progress: '75%' },
-  { id: 'PRJ-002', name: 'Mobile App Development', client: 'Tech Solutions', status: 'In Progress', deadline: '2024-04-20', budget: 45000, progress: '45%' },
-  { id: 'PRJ-003', name: 'E-commerce Platform', client: 'Retail Plus', status: 'Pending', deadline: '2024-05-01', budget: 30000, progress: '20%' },
-  { id: 'PRJ-004', name: 'API Integration', client: 'DataFlow Inc', status: 'Completed', deadline: '2024-02-28', budget: 8000, progress: '100%' },
-  { id: 'PRJ-005', name: 'CRM System', client: 'Sales Pro', status: 'Active', deadline: '2024-06-10', budget: 25000, progress: '60%' },
-  { id: 'PRJ-006', name: 'Dashboard Analytics', client: 'Insight Hub', status: 'In Progress', deadline: '2024-04-05', budget: 12000, progress: '35%' }
-]
+// store list coming from backend
+const projects = ref<any[]>([])
+const loading = ref(false)
+
+onMounted(async () => {
+  loading.value = true
+  try {
+    const res = await $fetch('/api/projects')
+    // expecting { data: [...] }
+    projects.value = res.data || []
+  } catch (e) {
+    console.error('Failed to fetch projects', e)
+  } finally {
+    loading.value = false
+  }
+})
 
 const filteredProjects = computed(() => {
-  return projects.filter(p => {
+  return projects.value.filter(p => {
     const matchesSearch = !searchQuery.value || 
-      p.name.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
-      p.client.toLowerCase().includes(searchQuery.value.toLowerCase())
-    const matchesStatus = !statusFilter.value || p.status.toLowerCase() === statusFilter.value.toLowerCase()
+      p.title?.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+      p.client_name?.toLowerCase().includes(searchQuery.value.toLowerCase())
+    const matchesStatus = !statusFilter.value || p.status?.toLowerCase() === statusFilter.value.toLowerCase()
     return matchesSearch && matchesStatus
   })
 })
@@ -54,7 +63,7 @@ const formatDate = (date: string) => {
   })
 }
 
-const viewProject = (projectId: string) => {
+const viewProject = (projectId: number|string) => {
   router.push(`/dashboard/projects/${projectId}`)
 }
 </script>
@@ -99,11 +108,12 @@ const viewProject = (projectId: string) => {
     </div>
 
     <!-- Projects Table -->
-    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div v-if="loading" class="p-4 text-center text-gray-500">Loading projects…</div>
+    <div v-else class="bg-white rounded-xl border border-gray-200 overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-200">
         <h3 class="font-semibold text-gray-900">All Projects</h3>
       </div>
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" v-if="filteredProjects.length">
         <table class="w-full">
           <thead class="bg-gray-50">
             <tr>
@@ -119,18 +129,18 @@ const viewProject = (projectId: string) => {
           </thead>
           <tbody class="divide-y divide-gray-200">
             <tr
-              v-for="project in filteredProjects"
+              v-for="(project, idx) in filteredProjects"
               :key="project.id"
               class="hover:bg-gray-50 transition-colors"
             >
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                {{ project.id }}
+                {{ idx + 1 }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {{ project.name }}
+                {{ project.title }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                {{ project.client }}
+                {{ project.client_name }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span
@@ -146,32 +156,33 @@ const viewProject = (projectId: string) => {
                 {{ formatDate(project.deadline) }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                {{ formatCurrency(project.budget) }}
+                {{ project.budget ? formatCurrency(project.budget) : '-' }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex items-center gap-2">
                   <div class="w-20 h-2 bg-gray-200 rounded-full overflow-hidden">
                     <div
                       class="h-full bg-blue-600 rounded-full"
-                      :style="{ width: project.progress }"
+                      :style="{ width: project.progress || '0%' }"
                     ></div>
                   </div>
-                  <span class="text-sm text-gray-600">{{ project.progress }}</span>
+                  <span class="text-sm text-gray-600">{{ project.progress || '-' }}</span>
                 </div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
-                <button
-                  @click="viewProject(project.id)"
+                <NuxtLink
+                  :to="`/dashboard/projects/${project.id}`"
                   class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
                 >
                   <Eye class="w-4 h-4" />
                   Details
-                </button>
+                </NuxtLink>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+      <div v-else class="p-6 text-center text-gray-500">No projects found.</div>
     </div>
   </div>
 </template>
