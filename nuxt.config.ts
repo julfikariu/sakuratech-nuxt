@@ -30,6 +30,8 @@ export default defineNuxtConfig({
                     href: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css",
                 },
             ],
+            titleTemplate: "%s - Sakura Tech",
+            title: "Sakura Tech",
         },
     },
 

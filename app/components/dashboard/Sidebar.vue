@@ -20,7 +20,7 @@ const emit = defineEmits<{
     close: []
 }>()
 
-const route = useRoute()
+const route = useRoute();
 
 const menuItems = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -61,8 +61,9 @@ const isActive = (href: string) => {
             <NuxtLink to="/" class="flex items-center gap-3">
 
                 <!-- Left: Logo + Mobile DarkToggle -->
-                <NuxtImg src="/images/white-text-logo.svg" class="hidden dark:block w-[170px]" alt="logo" />
-                <NuxtImg src="/images/dark-text-logo.svg" class="block dark:hidden w-[170px]" alt="logo" />
+                <NuxtImg v-if="!isCollapsed" src="/images/white-text-logo.svg" class="hidden dark:block w-[170px]" alt="logo" />
+                <NuxtImg v-if="!isCollapsed" src="/images/dark-text-logo.svg" class="block dark:hidden w-[170px]" alt="logo" />
+                <NuxtImg src="/images/icon.png" :class="isCollapsed ? 'w-[40px]' : 'hidden'" alt="logo" />
 
             </NuxtLink>
 

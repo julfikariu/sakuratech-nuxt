@@ -15,6 +15,16 @@ definePageMeta({
   middleware: "auth",
 });
 
+useHead({
+  title: "Dashboard",
+  meta: [
+    {
+      name: "description",
+      content: "Overview of your projects, tickets, and invoices.",
+    },
+  ],
+});
+
 const stats = [
   {
     title: 'Active Projects',

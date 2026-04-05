@@ -7,6 +7,10 @@ definePageMeta({
   middleware: "auth",
 });
 
+useHead({
+  title: 'Invoices',
+});
+
 const searchQuery = ref('')
 
 const columns = [

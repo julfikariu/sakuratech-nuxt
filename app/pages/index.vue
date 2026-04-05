@@ -6,6 +6,7 @@ import ProjectsGrid from "~/components/home/ProjectsGrid.vue";
 import Service from "~/components/home/Service.vue";
 import Technologies from "~/components/home/Technologies.vue";
 import WorkStep from "~/components/home/WorkStep.vue";
+
 </script>
 
 <template>

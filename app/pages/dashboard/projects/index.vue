@@ -7,6 +7,10 @@ definePageMeta({
   middleware: "auth",
 });
 
+useHead({
+  title: 'Projects',
+});
+
 const router = useRouter()
 const searchQuery = ref('')
 const statusFilter = ref('')
